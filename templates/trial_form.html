@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="row">
+    <div>
+      <h1 class="h1">{% if mode == "edit" %}Edit Trial{% else %}Add New Trial{% endif %}</h1>
+      <p class="sub">Enter clinical trial details</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="form-grid">
+        {% for field in form %}
+          {% if field.name != "primary_endpoints_text" and field.name != "secondary_endpoints_text" %}
+            <div>
+              <label>{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="small" style="color:var(--red)">{{ field.errors }}</div>{% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <hr>
+
+      <div class="grid grid-2">
+        <div>
+          <label>Primary endpoints (one per line)</label>
+          {{ form.primary_endpoints_text }}
+        </div>
+        <div>
+          <label>Secondary endpoints (one per line)</label>
+          {{ form.secondary_endpoints_text }}
+        </div>
+      </div>
+
+      <hr>
+
+      <div class="grid grid-2">
+        <div>
+          <label>Editor (for version history)</label>
+          <input name="editor" placeholder="Your name"/>
+        </div>
+        <div>
+          <label>Change note (optional)</label>
+          <input name="note" placeholder="What changed?"/>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px">
+        <a class="btn" href="{% url 'dashboard' %}">Cancel</a>
+        <button class="btn btn-primary" type="submit">Save Trial</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

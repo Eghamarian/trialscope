@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="row">
+    <div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+        <span class="badge">{{ trial.phase }}</span>
+        <span class="badge">{{ trial.status }}</span>
+      </div>
+      <h1 class="h1">{{ trial.name }}</h1>
+      <p class="sub">{{ trial.protocol_number }}</p>
+    </div>
+    <div style="display:flex;gap:10px">
+      <a class="btn" href="{% url 'trial_edit' trial.id %}">Edit</a>
+      <a class="btn" href="{% url 'trial_versions' trial.id %}">Version History</a>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:10px">Key Metrics</div>
+      <div class="grid grid-2">
+        <div class="kpi"><div><div class="label">Budget</div><div class="value">{{ trial.current_budget|default:"-" }}</div></div></div>
+        <div class="kpi"><div><div class="label">Enrollment</div><div class="value">{{ trial.current_enrollment|default:"-" }} / {{ trial.original_enrollment_target|default:"-" }}</div></div></div>
+        <div class="kpi"><div><div class="label">Sites</div><div class="value">{{ trial.current_sites_count|default:"-" }}</div></div></div>
+        <div class="kpi"><div><div class="label">Timeline</div><div class="value">{{ trial.current_end_date|default:"-" }}</div></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div style="font-weight:800">Scope Check</div>
+        <a class="btn" href="{% url 'scope_dashboard' %}">Go to Scope Dashboard</a>
+      </div>
+      <hr>
+      {% if latest_check %}
+        <div class="status {% if latest_check.status == 'GREEN' %}status-green{% else %}status-red{% endif %}">
+          {{ latest_check.status }}
+        </div>
+        <div class="small">Checked: {{ latest_check.checked_at }}</div>
+        <hr>
+        {% if latest_check.alerts %}
+          <div>
+            {% for a in latest_check.alerts %}
+              <div class="small">- <b>{{ a.0 }}</b>: {{ a.1 }}</div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="small">No alerts.</div>
+        {% endif %}
+      {% else %}
+        <div class="small">No checks yet. Run checks from the Scope Dashboard.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid grid-2" style="margin-top:16px">
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:10px">Trial Details</div>
+      <div class="small"><b>Therapeutic Area:</b> {{ trial.therapeutic_area|default:"-" }}</div>
+      <div class="small"><b>Sponsor:</b> {{ trial.sponsor|default:"-" }}</div>
+      <div class="small"><b>PI:</b> {{ trial.principal_investigator|default:"-" }}</div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:10px">Endpoints</div>
+      <div class="small"><b>Primary:</b> {{ trial.primary_endpoints|join:", " }}</div>
+      <div class="small"><b>Secondary:</b> {{ trial.secondary_endpoints|join:", " }}</div>
+    </div>
+  </div>
+{% endblock %}

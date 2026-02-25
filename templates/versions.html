@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="row">
+    <div>
+      <h1 class="h1">Version History</h1>
+      <p class="sub">{{ trial.name }}</p>
+    </div>
+    <div>
+      <a class="btn" href="{% url 'trial_detail' trial.id %}">Back</a>
+    </div>
+  </div>
+
+  <div class="grid">
+    {% for v in versions %}
+      <div class="card">
+        <div class="row">
+          <div>
+            <div style="font-weight:800">v{{ v.id }}</div>
+            <div class="small">{{ v.saved_at }} — {{ v.editor|default:"Unknown" }}</div>
+            {% if v.note %}<div class="small">{{ v.note }}</div>{% endif %}
+          </div>
+        </div>
+        <hr>
+        <pre style="white-space:pre-wrap;margin:0;font-size:12px;color:var(--muted)">{{ v.snapshot|safe }}</pre>
+      </div>
+    {% empty %}
+      <div class="card">No versions yet.</div>
+    {% endfor %}
+  </div>
+{% endblock %}

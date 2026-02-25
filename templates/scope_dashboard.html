@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="row">
+    <div>
+      <h1 class="h1">Scope Dashboard</h1>
+      <p class="sub">Run scope checks and review RED/GREEN across projects</p>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <button class="btn btn-primary" type="submit">Run checks for all trials</button>
+    </form>
+  </div>
+
+  <div class="grid" style="margin-top:16px">
+    {% for t, check in rows %}
+      <div class="card">
+        <div class="row">
+          <div>
+            <div style="font-weight:800">{{ t.name }}</div>
+            <div class="small">{{ t.protocol_number }}</div>
+          </div>
+          <div class="status {% if check and check.status == 'GREEN' %}status-green{% elif check and check.status == 'RED' %}status-red{% endif %}">
+            {% if check %}{{ check.status }}{% else %}NO CHECK{% endif %}
+          </div>
+        </div>
+
+        {% if check and check.alerts %}
+          <hr>
+          {% for a in check.alerts %}
+            <div class="small">- <b>{{ a.0 }}</b>: {{ a.1 }}</div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

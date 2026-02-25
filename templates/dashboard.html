@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="row">
+    <div>
+      <h1 class="h1">Clinical Trials Dashboard</h1>
+      <p class="sub">Monitor trials and track scope changes</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <form method="get" class="row" style="align-items:center">
+      <div style="flex:1">
+        <input name="q" placeholder="Search trials..." value="{{ q }}">
+      </div>
+      <div style="width:160px">
+        <select name="status">
+          <option value="">All Status</option>
+          <option value="Planning" {% if status == "Planning" %}selected{% endif %}>Planning</option>
+          <option value="Active" {% if status == "Active" %}selected{% endif %}>Active</option>
+          <option value="Paused" {% if status == "Paused" %}selected{% endif %}>Paused</option>
+          <option value="Closed" {% if status == "Closed" %}selected{% endif %}>Closed</option>
+        </select>
+      </div>
+      <div style="width:160px">
+        <select name="phase">
+          <option value="">All Phases</option>
+          <option value="Phase I" {% if phase == "Phase I" %}selected{% endif %}>Phase I</option>
+          <option value="Phase II" {% if phase == "Phase II" %}selected{% endif %}>Phase II</option>
+          <option value="Phase III" {% if phase == "Phase III" %}selected{% endif %}>Phase III</option>
+          <option value="Phase IV" {% if phase == "Phase IV" %}selected{% endif %}>Phase IV</option>
+          <option value="Other" {% if phase == "Other" %}selected{% endif %}>Other</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">Filter</button>
+    </form>
+  </div>
+
+  <div class="grid" style="margin-top:16px">
+    {% for t, check in trial_rows %}
+      <a class="card" href="{% url 'trial_detail' t.id %}">
+        <div class="row">
+          <div>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+              <span class="badge">{{ t.phase }}</span>
+              <span class="badge">{{ t.status }}</span>
+            </div>
+            <div style="font-size:18px;font-weight:800">{{ t.name }}</div>
+            <div class="small">{{ t.protocol_number }}</div>
+          </div>
+
+          <div class="status {% if check and check.status == 'GREEN' %}status-green{% elif check and check.status == 'RED' %}status-red{% endif %}">
+            {% if check %}{{ check.status }}{% else %}NO CHECK{% endif %}
+          </div>
+        </div>
+
+        <hr>
+
+        <div class="grid grid-2">
+          <div class="kpi">
+            <div>
+              <div class="label">Enrollment</div>
+              <div class="value">
+                {{ t.current_enrollment|default:"-" }} / {{ t.original_enrollment_target|default:"-" }}
+              </div>
+            </div>
+          </div>
+          <div class="kpi">
+            <div>
+              <div class="label">Sites</div>
+              <div class="value">{{ t.current_sites_count|default:"-" }}</div>
+            </div>
+          </div>
+        </div>
+
+
+        {% if t.original_enrollment_target and t.current_enrollment != None %}
+          {% widthratio t.current_enrollment t.original_enrollment_target 100 as p %}
+          <div style="margin-top:12px">
+            <div class="small" style="display:flex;justify-content:space-between">
+              <span>Enrollment Progress</span><span>{{ p }}%</span>
+            </div>
+            <div class="progress"><div style="width:{{ p }}%"></div></div>
+          </div>
+        {% endif %}
+      </a>
+    {% empty %}
+      <div class="card">No trials found.</div>
+    {% endfor %}
+  </div>
+{% endblock %}
